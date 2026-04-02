@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学科建设专题 | 学科专业画像平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<style>
+:root{--primary:#003580;--primary-light:#0050b3;--primary-dark:#001f4d;--accent:#1890ff;--accent2:#00c5a3;--warn:#fa8c16;--danger:#f5222d;--success:#52c41a;--bg-page:#f0f2f5;--bg-card:#fff;--bg-header:#001f4d;--text-main:#1a2c47;--text-sub:#5a6a80;--text-light:#8c9db5;--border:#e4eaf2;--shadow:0 2px 12px rgba(0,53,128,0.08);--nav-width:220px;--header-height:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg-page);color:var(--text-main);font-size:14px;line-height:1.6}
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:var(--bg-header);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.header-left{display:flex;align-items:center;height:100%}
+.header-logo{width:var(--nav-width);height:100%;background:var(--primary);display:flex;align-items:center;padding:0 20px;border-right:1px solid rgba(255,255,255,0.1)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1890ff,#00c5a3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-right:10px;flex-shrink:0}
+.logo-text{color:#fff;font-size:14px;font-weight:600;line-height:1.3}.logo-sub{color:rgba(255,255,255,0.6);font-size:11px}
+.header-title{color:#fff;font-size:16px;font-weight:500;margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2)}
+.header-title span{color:rgba(255,255,255,0.6);font-size:13px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:16px}
+.year-selector{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:5px 12px;color:#fff;font-size:13px}
+.year-selector select{background:transparent;border:none;color:#fff;font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.year-selector select option{background:#001f4d}
+.header-badge{background:rgba(24,144,255,0.2);border:1px solid rgba(24,144,255,0.4);color:#69c0ff;font-size:11px;padding:3px 10px;border-radius:20px}
+.header-user{color:rgba(255,255,255,0.8);font-size:13px;display:flex;align-items:center;gap:6px}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#1890ff,#003580);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.sidebar{position:fixed;top:var(--header-height);left:0;width:var(--nav-width);bottom:0;background:var(--primary-dark);overflow-y:auto;z-index:999}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
+.nav-section{padding:16px 0 4px}.nav-section-title{font-size:11px;color:rgba(255,255,255,0.35);padding:0 16px 6px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(24,144,255,0.15);color:#69c0ff;border-left-color:#1890ff}
+.nav-item i{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px}
+.nav-active-badge{background:linear-gradient(90deg,#1890ff,#00c5a3);color:#fff}
+.main{margin-left:var(--nav-width);margin-top:var(--header-height)}
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:var(--header-height);z-index:100}
+.filter-label{color:var(--text-sub);font-size:13px;white-space:nowrap}
+.filter-select{padding:5px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-main);font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.filter-btn{padding:5px 14px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-divider{width:1px;height:20px;background:var(--border)}
+.content{padding:20px 24px 32px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:block;width:4px;height:16px;background:linear-gradient(180deg,#1890ff,#003580);border-radius:2px}
+.section-more{font-size:12px;color:var(--accent)}
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--accent);font-size:13px}
+.card-body{padding:14px 18px}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(24,144,255,0.08);color:var(--accent);border:1px solid rgba(24,144,255,0.2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.section-space{margin-bottom:20px}
+.kpi-big{background:#fff;border-radius:10px;padding:16px;border:1px solid var(--border);box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.kpi-big::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--kpi-c,#1890ff)}
+.kpi-big:hover{transform:translateY(-2px)}
+.kpi-big-val{font-size:32px;font-weight:700;color:var(--text-main);line-height:1;margin:8px 0 4px}
+.kpi-big-val sup{font-size:14px;font-weight:500}
+.kpi-big-lbl{font-size:12px;color:var(--text-sub)}
+.kpi-big-src{font-size:10px;color:var(--text-light);margin-top:4px}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.progress-label{width:120px;font-size:12px;color:var(--text-sub);flex-shrink:0}
+.progress-bar-wrap{flex:1;height:8px;background:var(--bg-page);border-radius:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:4px;transition:width .8s}
+.progress-val{width:55px;text-align:right;font-size:12px;font-weight:600;color:var(--text-main);flex-shrink:0}
+.disc-rank-table{width:100%;border-collapse:collapse}
+.disc-rank-table th,.disc-rank-table td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);text-align:left}
+.disc-rank-table th{background:#f8fafc;color:var(--text-sub);font-weight:600}
+.disc-rank-table tr:last-child td{border-bottom:none}
+.disc-rank-table tr:hover td{background:#f8fafc}
+.disc-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;border:1px solid}
+.dt-national{background:rgba(250,173,20,0.1);border-color:rgba(250,173,20,0.4);color:#d48806}
+.dt-province{background:rgba(24,144,255,0.08);border-color:rgba(24,144,255,0.3);color:var(--accent)}
+.dt-potential{background:rgba(82,196,26,0.08);border-color:rgba(82,196,26,0.3);color:#389e0d}
+.dt-weak{background:rgba(245,34,45,0.08);border-color:rgba(245,34,45,0.2);color:var(--danger)}
+.footer{background:#fff;border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-light)}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fas fa-university"></i></div>
+      <div><div class="logo-text">学科专业画像平台</div><div class="logo-sub">学科专业数据资源建设系统</div></div>
+    </div>
+    <div class="header-title">学科建设专题 <span>/ Discipline Construction</span></div>
+  </div>
+  <div class="header-right">
+    <div class="year-selector"><i class="fas fa-calendar-alt" style="color:#69c0ff;font-size:12px"></i><span>年度：</span><select><option>2024年</option><option>2023年</option></select></div>
+    <div class="header-badge"><i class="fas fa-circle" style="font-size:8px;color:#52c41a;margin-right:4px"></i>演示版</div>
+    <div class="header-user"><div class="avatar"><i class="fas fa-user" style="font-size:11px"></i></div><span>学科办</span></div>
+  </div>
+</header>
+<nav class="sidebar">
+  <div class="nav-section"><div class="nav-section-title">总览</div>
+    <a class="nav-item" href="index.html"><i class="fas fa-th-large"></i>平台门户</a>
+    <a class="nav-item" href="leader_dashboard.html"><i class="fas fa-tachometer-alt"></i>校领导驾驶舱</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">对象画像</div>
+    <a class="nav-item" href="school_profile.html"><i class="fas fa-school"></i>学校画像</a>
+    <a class="nav-item" href="major_profile.html"><i class="fas fa-book-open"></i>专业画像</a>
+    <a class="nav-item" href="discipline_profile.html"><i class="fas fa-flask"></i>学科画像</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">专题应用</div>
+    <a class="nav-item" href="admission_training_employment.html"><i class="fas fa-project-diagram"></i>招培就联动专题</a>
+    <a class="nav-item" href="major_construction.html"><i class="fas fa-award"></i>专业建设专题</a>
+    <a class="nav-item active" href="#"><i class="fas fa-atom"></i>学科建设专题<span class="nav-badge nav-active-badge">当前</span></a>
+    <a class="nav-item" href="resource_quality.html"><i class="fas fa-chart-pie"></i>资源配置与质量保障</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">数据治理</div>
+    <a class="nav-item" href="data_governance_workbench.html"><i class="fas fa-database"></i>数据填报工作台</a>
+  </div>
+</nav>
+<main class="main">
+  <div class="filter-bar">
+    <span class="filter-label">学科门类：</span>
+    <div style="display:flex;gap:6px">
+      <button class="filter-btn active" onclick="setActive(this)">全部</button>
+      <button class="filter-btn" onclick="setActive(this)">工学</button>
+      <button class="filter-btn" onclick="setActive(this)">理学</button>
+      <button class="filter-btn" onclick="setActive(this)">管理学</button>
+      <button class="filter-btn" onclick="setActive(this)">医学</button>
+    </div>
+    <div class="filter-divider"></div>
+    <span class="filter-label">建设层次：</span>
+    <select class="filter-select"><option>全部层次</option><option>一级学科博士点</option><option>一级学科硕士点</option></select>
+  </div>
+  <div class="content">
+
+    <!-- 总览 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">学科建设总览</div><span class="section-more">学科篇·综合 时点</span></div>
+      <div class="grid-4">
+        <div class="kpi-big" style="--kpi-c:#1890ff"><div style="font-size:13px;color:var(--text-sub)">一级学科总数</div><div class="kpi-big-val">38<sup>个</sup></div><div class="kpi-big-src">学科篇·时点</div></div>
+        <div class="kpi-big" style="--kpi-c:#ffc53d"><div style="font-size:13px;color:var(--text-sub)">双一流建设学科</div><div class="kpi-big-val">3<sup>个</sup></div><div class="kpi-big-src">学科篇·时点</div></div>
+        <div class="kpi-big" style="--kpi-c:#722ed1"><div style="font-size:13px;color:var(--text-sub)">博士学位授权点</div><div class="kpi-big-val">38<sup>个</sup></div><div class="kpi-big-src">学科篇·时点</div></div>
+        <div class="kpi-big" style="--kpi-c:#00c5a3"><div style="font-size:13px;color:var(--text-sub)">硕士学位授权点</div><div class="kpi-big-val">67<sup>个</sup></div><div class="kpi-big-src">学科篇·时点</div></div>
+      </div>
+    </div>
+
+    <!-- 人才队伍 + 平台体系 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-users"></i>高层次人才队伍建设</div><span class="card-tag">学科篇·表13-x</span></div>
+        <div class="card-body" style="padding:10px"><div id="talentChart" style="height:240px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-building"></i>科研平台层级分布</div><span class="card-tag">学科篇·表17-x</span></div>
+        <div class="card-body" style="padding:10px"><div id="platformChart" style="height:240px"></div></div>
+      </div>
+    </div>
+
+    <!-- 科研成果 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">重大项目与科研成果（五年累计）</div><span class="section-more">学科篇·表15-x 自然年</span></div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-chart-bar"></i>科研产出多维对比</div>
+          <div style="display:flex;gap:6px">
+            <button class="filter-btn active" id="rt1" onclick="switchResult('output',this)">成果产出</button>
+            <button class="filter-btn" id="rt2" onclick="switchResult('project',this)">项目经费</button>
+            <button class="filter-btn" id="rt3" onclick="switchResult('award',this)">奖励荣誉</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:10px"><div id="resultChart" style="height:220px"></div></div>
+      </div>
+    </div>
+
+    <!-- 学科分层诊断 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">学科分层诊断与建设路径</div><span class="section-more">综合评估·自动计算</span></div>
+      <div class="card">
+        <table class="disc-rank-table">
+          <thead><tr><th>学科名称</th><th>学位层次</th><th>建设级别</th><th>ESI排名</th><th>高层次人才</th><th>科研经费(亿)</th><th>分层诊断</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><b>材料科学与工程</b></td><td>博士/硕士</td><td><span class="disc-tag dt-national">双一流</span></td><td>全球前1%</td><td>42人</td><td>4.86</td><td><span class="disc-tag dt-national">高峰学科</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+            <tr><td><b>机械工程</b></td><td>博士/硕士</td><td><span class="disc-tag dt-national">双一流</span></td><td>全球前1%</td><td>38人</td><td>3.92</td><td><span class="disc-tag dt-national">高峰学科</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+            <tr><td><b>化学工程与技术</b></td><td>博士/硕士</td><td><span class="disc-tag dt-national">双一流</span></td><td>全球前1%</td><td>36人</td><td>3.56</td><td><span class="disc-tag dt-national">高峰学科</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+            <tr><td><b>计算机科学与技术</b></td><td>博士/硕士</td><td><span class="disc-tag dt-province">省重点</span></td><td>全球前0.5%</td><td>28人</td><td>2.84</td><td><span class="disc-tag dt-potential">潜力学科</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+            <tr><td><b>数学</b></td><td>博士/硕士</td><td><span class="disc-tag dt-province">省重点</span></td><td>全球前1%</td><td>22人</td><td>1.24</td><td><span class="disc-tag dt-potential">潜力学科</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+            <tr><td><b>哲学</b></td><td>博士/硕士</td><td>校级</td><td>暂无</td><td>8人</td><td>0.18</td><td><span class="disc-tag dt-weak">需加强</span></td><td><a href="discipline_profile.html" style="color:var(--accent);font-size:12px">画像</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 学科影响力 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">学科影响力雷达对比</div><span class="section-more">学科篇·综合评估</span></div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-radar"></i>重点学科多维影响力评估</div></div>
+        <div class="card-body" style="padding:10px"><div id="impactRadar" style="height:280px"></div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><i class="fas fa-database" style="margin-right:6px;color:var(--accent)"></i>数据来源：学科篇（表13-1至17-4）| 统计口径：时点（2024-12-31）、自然年（2024）</div>
+      <div><i class="fas fa-clock" style="margin-right:4px"></i>数据更新：2025-01-15 &nbsp;|&nbsp; 演示版 v1.0</div>
+    </div>
+  </div>
+</main>
+<script>
+function setActive(btn){btn.closest('div').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+const talentChart=echarts.init(document.getElementById('talentChart'));
+talentChart.setOption({
+  tooltip:{trigger:'axis'},
+  legend:{data:['两院院士','长江/杰青','优青/青长','海外高层次'],bottom:0,textStyle:{fontSize:11,color:'#5a6a80'}},
+  grid:{top:10,right:10,bottom:40,left:50},
+  xAxis:{type:'category',data:['2020','2021','2022','2023','2024'],axisLabel:{color:'#8c9db5',fontSize:11}},
+  yAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:11},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+  series:[
+    {name:'两院院士',type:'bar',stack:'a',data:[8,9,10,11,12],itemStyle:{color:'#ffd666'}},
+    {name:'长江/杰青',type:'bar',stack:'a',data:[42,56,68,76,86],itemStyle:{color:'#1890ff'}},
+    {name:'优青/青长',type:'bar',stack:'a',data:[68,82,96,112,128],itemStyle:{color:'#722ed1'}},
+    {name:'海外高层次',type:'bar',stack:'a',data:[28,36,42,48,58],itemStyle:{color:'#00c5a3',borderRadius:[4,4,0,0]}}
+  ]
+});
+
+const platformChart=echarts.init(document.getElementById('platformChart'));
+platformChart.setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}个 ({d}%)'},
+  series:[{type:'pie',radius:['40%','72%'],center:['50%','50%'],
+    data:[{name:'国家重点实验室',value:2,itemStyle:{color:'#ffd666'}},{name:'国家工程研究中心',value:1,itemStyle:{color:'#ff9c6e'}},{name:'省部级实验室',value:12,itemStyle:{color:'#1890ff'}},{name:'省部级工程中心',value:8,itemStyle:{color:'#36cfc9'}},{name:'校级研究中心',value:35,itemStyle:{color:'#95de64'}}],
+    label:{formatter:'{b}\n{c}个',fontSize:11},emphasis:{itemStyle:{shadowBlur:8}}}]
+});
+
+const resultData={
+  output:{
+    legend:['高水平论文','授权专利','成果转化'],
+    data:[[218,242,268,290,312],[86,102,124,148,168],[28,42,58,76,96]],
+    colors:['#1890ff','#722ed1','#52c41a']
+  },
+  project:{
+    legend:['国家基金(项)','重大专项(项)','科研经费(亿)'],
+    data:[[68,76,86,98,112],[8,10,12,14,16],[8.2,9.4,10.6,11.8,13.2]],
+    colors:['#1890ff','#fa8c16','#00c5a3']
+  },
+  award:{
+    legend:['国家科技奖','省部级奖','国际奖项'],
+    data:[[2,2,3,3,4],[12,14,16,18,22],[2,3,4,5,6]],
+    colors:['#ffd666','#1890ff','#722ed1']
+  }
+};
+const resultChart=echarts.init(document.getElementById('resultChart'));
+function switchResult(key,btn){
+  document.querySelectorAll('#rt1,#rt2,#rt3').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=resultData[key];
+  resultChart.setOption({
+    tooltip:{trigger:'axis'},grid:{top:10,right:10,bottom:40,left:44},
+    legend:{data:d.legend,bottom:0,textStyle:{fontSize:11,color:'#5a6a80'}},
+    xAxis:{type:'category',data:['2020','2021','2022','2023','2024'],axisLabel:{color:'#8c9db5',fontSize:11}},
+    yAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:11},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+    series:d.legend.map((name,i)=>({name,type:'line',data:d.data[i],smooth:true,lineStyle:{width:2,color:d.colors[i]},itemStyle:{color:d.colors[i]},symbol:'circle',symbolSize:6}))
+  });
+}
+switchResult('output',document.getElementById('rt1'));
+
+const impactRadar=echarts.init(document.getElementById('impactRadar'));
+impactRadar.setOption({
+  radar:{indicator:[{name:'科研产出',max:100},{name:'人才培养',max:100},{name:'高层次人才',max:100},{name:'国际影响',max:100},{name:'社会服务',max:100},{name:'平台建设',max:100}],
+    radius:'65%',center:['50%','52%'],axisName:{color:'#5a6a80',fontSize:12},splitLine:{lineStyle:{color:'#e4eaf2'}}},
+  tooltip:{trigger:'item'},
+  legend:{data:['材料工程','机械工程','计算机科学'],bottom:0,textStyle:{fontSize:11}},
+  series:[{type:'radar',data:[
+    {value:[92,88,86,78,82,94],name:'材料工程',areaStyle:{color:'rgba(24,144,255,0.12)'},lineStyle:{color:'#1890ff',width:2},itemStyle:{color:'#1890ff'}},
+    {value:[88,86,84,72,76,86],name:'机械工程',areaStyle:{color:'rgba(114,46,209,0.12)'},lineStyle:{color:'#722ed1',width:2},itemStyle:{color:'#722ed1'}},
+    {value:[84,80,76,86,68,72],name:'计算机科学',areaStyle:{color:'rgba(0,197,163,0.12)'},lineStyle:{color:'#00c5a3',width:2},itemStyle:{color:'#00c5a3'}}
+  ]}]
+});
+
+window.addEventListener('resize',()=>{[talentChart,platformChart,resultChart,impactRadar].forEach(c=>c.resize())});
+</script>
+</body>
+</html>

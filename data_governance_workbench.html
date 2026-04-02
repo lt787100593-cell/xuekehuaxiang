@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据填报与治理工作台 | 学科专业画像平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<style>
+:root{--primary:#003580;--primary-light:#0050b3;--primary-dark:#001f4d;--accent:#1890ff;--accent2:#00c5a3;--warn:#fa8c16;--danger:#f5222d;--success:#52c41a;--bg-page:#f0f2f5;--bg-card:#fff;--bg-header:#001f4d;--text-main:#1a2c47;--text-sub:#5a6a80;--text-light:#8c9db5;--border:#e4eaf2;--shadow:0 2px 12px rgba(0,53,128,0.08);--nav-width:220px;--header-height:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg-page);color:var(--text-main);font-size:14px;line-height:1.6}
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:var(--bg-header);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.header-left{display:flex;align-items:center;height:100%}
+.header-logo{width:var(--nav-width);height:100%;background:var(--primary);display:flex;align-items:center;padding:0 20px;border-right:1px solid rgba(255,255,255,0.1)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1890ff,#00c5a3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-right:10px;flex-shrink:0}
+.logo-text{color:#fff;font-size:14px;font-weight:600;line-height:1.3}.logo-sub{color:rgba(255,255,255,0.6);font-size:11px}
+.header-title{color:#fff;font-size:16px;font-weight:500;margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2)}
+.header-title span{color:rgba(255,255,255,0.6);font-size:13px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:16px}
+.header-badge{background:rgba(24,144,255,0.2);border:1px solid rgba(24,144,255,0.4);color:#69c0ff;font-size:11px;padding:3px 10px;border-radius:20px}
+.header-user{color:rgba(255,255,255,0.8);font-size:13px;display:flex;align-items:center;gap:6px}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#1890ff,#003580);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.sidebar{position:fixed;top:var(--header-height);left:0;width:var(--nav-width);bottom:0;background:var(--primary-dark);overflow-y:auto;z-index:999}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
+.nav-section{padding:16px 0 4px}.nav-section-title{font-size:11px;color:rgba(255,255,255,0.35);padding:0 16px 6px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(24,144,255,0.15);color:#69c0ff;border-left-color:#1890ff}
+.nav-item i{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px}
+.nav-active-badge{background:linear-gradient(90deg,#1890ff,#00c5a3);color:#fff}
+.main{margin-left:var(--nav-width);margin-top:var(--header-height)}
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:var(--header-height);z-index:100}
+.filter-label{color:var(--text-sub);font-size:13px;white-space:nowrap}
+.filter-select{padding:5px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-main);font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.filter-btn{padding:5px 14px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-divider{width:1px;height:20px;background:var(--border)}
+.content{padding:20px 24px 32px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:block;width:4px;height:16px;background:linear-gradient(180deg,#1890ff,#003580);border-radius:2px}
+.section-more{font-size:12px;color:var(--accent)}
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--accent);font-size:13px}
+.card-body{padding:14px 18px}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(24,144,255,0.08);color:var(--accent);border:1px solid rgba(24,144,255,0.2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.section-space{margin-bottom:20px}
+.kpi-big{background:#fff;border-radius:10px;padding:16px;border:1px solid var(--border);box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.kpi-big::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--kpi-c,#1890ff)}
+.kpi-big:hover{transform:translateY(-2px)}
+.kpi-big-val{font-size:30px;font-weight:700;color:var(--text-main);line-height:1;margin:8px 0 4px}
+.kpi-big-val sup{font-size:13px;font-weight:500}
+.kpi-big-lbl{font-size:12px;color:var(--text-sub)}
+.kpi-big-sub{font-size:11px;color:var(--text-light);margin-top:4px}
+/* Progress */
+.dept-progress{padding:10px 18px}
+.dp-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dp-label{width:80px;font-size:12px;color:var(--text-sub);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-bar-wrap{flex:1;height:10px;background:var(--bg-page);border-radius:5px;overflow:hidden;position:relative}
+.dp-bar-fill{height:100%;border-radius:5px;transition:width .8s}
+.dp-val{width:50px;text-align:right;font-size:12px;font-weight:600;flex-shrink:0}
+/* Error table */
+.err-table{width:100%;border-collapse:collapse}
+.err-table th,.err-table td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);text-align:left}
+.err-table th{background:#f8fafc;color:var(--text-sub);font-weight:600}
+.err-table tr:last-child td{border-bottom:none}
+.err-table tr:hover td{background:#f8fafc;cursor:pointer}
+.status-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.status-danger{background:rgba(245,34,45,0.08);color:var(--danger);border:1px solid rgba(245,34,45,0.2)}
+.status-warn{background:rgba(250,140,22,0.08);color:var(--warn);border:1px solid rgba(250,140,22,0.2)}
+.status-ok{background:rgba(82,196,26,0.08);color:var(--success);border:1px solid rgba(82,196,26,0.2)}
+.status-ing{background:rgba(24,144,255,0.08);color:var(--accent);border:1px solid rgba(24,144,255,0.2)}
+/* Task list */
+.task-list{padding:8px 18px}
+.task-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;margin-bottom:8px;border:1px solid var(--border);transition:all .2s;cursor:pointer}
+.task-item:hover{border-color:var(--accent);background:rgba(24,144,255,0.03)}
+.task-item-left{display:flex;align-items:center;gap:10px}
+.task-check{width:18px;height:18px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.tc-done{border-color:var(--success);color:var(--success);background:rgba(82,196,26,0.1)}
+.tc-ing{border-color:var(--accent);color:var(--accent);background:rgba(24,144,255,0.1)}
+.tc-over{border-color:var(--danger);color:var(--danger);background:rgba(245,34,45,0.1)}
+.tc-wait{border-color:var(--text-light);color:var(--text-light);background:transparent}
+.task-name{font-size:13px;color:var(--text-main);font-weight:500}
+.task-sub{font-size:11px;color:var(--text-sub);margin-top:2px}
+/* Report list */
+.report-list{padding:8px 18px}
+.report-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;margin-bottom:8px;background:var(--bg-page);border:1px solid var(--border)}
+.report-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.report-name{font-size:13px;font-weight:600;color:var(--text-main)}
+.report-meta{font-size:11px;color:var(--text-sub);margin-top:2px}
+.btn-small{padding:4px 12px;border-radius:5px;font-size:12px;cursor:pointer;border:1px solid;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-outline{background:transparent;color:var(--accent);border-color:var(--accent)}
+.footer{background:#fff;border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-light)}
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:24px;width:480px;max-width:90vw;box-shadow:0 8px 40px rgba(0,0,0,0.2)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:700;color:var(--text-main)}
+.modal-close{cursor:pointer;color:var(--text-sub);font-size:20px;line-height:1}
+.info-table{width:100%;border-collapse:collapse}
+.info-table td{padding:8px 10px;font-size:13px;border-bottom:1px solid var(--border)}
+.info-table tr:last-child td{border-bottom:none}
+.info-table td:first-child{color:var(--text-sub);width:38%;font-weight:500}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fas fa-university"></i></div>
+      <div><div class="logo-text">学科专业画像平台</div><div class="logo-sub">学科专业数据资源建设系统</div></div>
+    </div>
+    <div class="header-title">数据填报与治理工作台 <span>/ Data Governance</span></div>
+  </div>
+  <div class="header-right">
+    <div style="display:flex;align-items:center;gap:6px;background:rgba(250,140,22,0.2);border:1px solid rgba(250,140,22,0.4);border-radius:6px;padding:5px 12px;font-size:13px;color:#ffa940">
+      <i class="fas fa-sync-alt" style="font-size:11px"></i>当前批次：2024年度数据采集
+    </div>
+    <div class="header-badge"><i class="fas fa-circle" style="font-size:8px;color:#52c41a;margin-right:4px"></i>演示版</div>
+    <div class="header-user"><div class="avatar"><i class="fas fa-user" style="font-size:11px"></i></div><span>数据管理员</span></div>
+  </div>
+</header>
+<nav class="sidebar">
+  <div class="nav-section"><div class="nav-section-title">总览</div>
+    <a class="nav-item" href="index.html"><i class="fas fa-th-large"></i>平台门户</a>
+    <a class="nav-item" href="leader_dashboard.html"><i class="fas fa-tachometer-alt"></i>校领导驾驶舱</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">对象画像</div>
+    <a class="nav-item" href="school_profile.html"><i class="fas fa-school"></i>学校画像</a>
+    <a class="nav-item" href="major_profile.html"><i class="fas fa-book-open"></i>专业画像</a>
+    <a class="nav-item" href="discipline_profile.html"><i class="fas fa-flask"></i>学科画像</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">专题应用</div>
+    <a class="nav-item" href="admission_training_employment.html"><i class="fas fa-project-diagram"></i>招培就联动专题</a>
+    <a class="nav-item" href="major_construction.html"><i class="fas fa-award"></i>专业建设专题</a>
+    <a class="nav-item" href="discipline_construction.html"><i class="fas fa-atom"></i>学科建设专题</a>
+    <a class="nav-item" href="resource_quality.html"><i class="fas fa-chart-pie"></i>资源配置与质量保障</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">数据治理</div>
+    <a class="nav-item active" href="#"><i class="fas fa-database"></i>数据填报工作台<span class="nav-badge nav-active-badge">当前</span></a>
+  </div>
+</nav>
+<main class="main">
+  <div class="filter-bar">
+    <span class="filter-label">批次：</span>
+    <select class="filter-select"><option>2024年度批次</option><option>2023年度批次</option></select>
+    <div class="filter-divider"></div>
+    <span class="filter-label">部门：</span>
+    <select class="filter-select"><option>全部部门</option><option>教务处</option><option>人事处</option><option>科研处</option><option>学科办</option></select>
+    <div class="filter-divider"></div>
+    <span class="filter-label">状态：</span>
+    <div style="display:flex;gap:6px">
+      <button class="filter-btn active" onclick="setActive(this)">全部</button>
+      <button class="filter-btn" onclick="setActive(this)">进行中</button>
+      <button class="filter-btn" onclick="setActive(this)">逾期</button>
+      <button class="filter-btn" onclick="setActive(this)">已完成</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- 任务总览 KPI -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">填报任务总览</div><span class="section-more">当前批次：2024年度</span></div>
+      <div class="grid-4">
+        <div class="kpi-big" style="--kpi-c:#1890ff"><div style="font-size:12px;color:var(--text-sub)">总任务数</div><div class="kpi-big-val">286<sup>项</sup></div><div class="kpi-big-sub">涵盖院校/专业/学科三篇</div></div>
+        <div class="kpi-big" style="--kpi-c:#52c41a"><div style="font-size:12px;color:var(--text-sub)">已完成</div><div class="kpi-big-val">218<sup>项</sup></div><div class="kpi-big-sub" style="color:var(--success)">完成率 76.2%</div></div>
+        <div class="kpi-big" style="--kpi-c:#f5222d"><div style="font-size:12px;color:var(--text-sub)">逾期未完成</div><div class="kpi-big-val">12<sup>项</sup></div><div class="kpi-big-sub" style="color:var(--danger)">需立即处理</div></div>
+        <div class="kpi-big" style="--kpi-c:#fa8c16"><div style="font-size:12px;color:var(--text-sub)">待审核</div><div class="kpi-big-val">24<sup>项</sup></div><div class="kpi-big-sub" style="color:var(--warn)">待管理员审核</div></div>
+      </div>
+    </div>
+
+    <!-- 采集进度 + 质量校验 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-tasks"></i>按部门采集进度</div><span class="card-tag">实时更新</span></div>
+        <div class="dept-progress">
+          <div class="dp-row"><span class="dp-label">教务处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:92%;background:linear-gradient(90deg,#1890ff,#00c5a3)"></div></div><span class="dp-val" style="color:var(--success)">92%</span></div>
+          <div class="dp-row"><span class="dp-label">人事处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:88%;background:linear-gradient(90deg,#1890ff,#00c5a3)"></div></div><span class="dp-val" style="color:var(--success)">88%</span></div>
+          <div class="dp-row"><span class="dp-label">科研处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:78%;background:linear-gradient(90deg,#1890ff,#00c5a3)"></div></div><span class="dp-val" style="color:var(--accent)">78%</span></div>
+          <div class="dp-row"><span class="dp-label">学科办</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:65%;background:linear-gradient(90deg,#1890ff,#00c5a3)"></div></div><span class="dp-val" style="color:var(--warn)">65%</span></div>
+          <div class="dp-row"><span class="dp-label">财务处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:96%;background:linear-gradient(90deg,#52c41a,#a0d911)"></div></div><span class="dp-val" style="color:var(--success)">96%</span></div>
+          <div class="dp-row"><span class="dp-label">招生办</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:100%;background:linear-gradient(90deg,#52c41a,#a0d911)"></div></div><span class="dp-val" style="color:var(--success)">100%</span></div>
+          <div class="dp-row"><span class="dp-label">就业处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:82%;background:linear-gradient(90deg,#1890ff,#00c5a3)"></div></div><span class="dp-val" style="color:var(--accent)">82%</span></div>
+          <div class="dp-row"><span class="dp-label">资产处</span><div class="dp-bar-wrap"><div class="dp-bar-fill" style="width:58%;background:linear-gradient(90deg,#fa8c16,#ffc53d)"></div></div><span class="dp-val" style="color:var(--warn)">58%</span></div>
+        </div>
+        <div style="padding:0 18px 14px">
+          <div id="progressChart" style="height:160px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-search"></i>数据质量校验中心</div><span class="card-tag">实时检验</span></div>
+        <div class="card-body" style="padding:10px">
+          <div id="qualityChart" style="height:180px"></div>
+        </div>
+        <div style="padding:0 18px 14px">
+          <table class="err-table">
+            <thead><tr><th>错误类型</th><th>数量</th><th>严重程度</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr onclick="openModal('null')"><td><i class="fas fa-times-circle" style="color:var(--danger);margin-right:5px"></i>必填项空值</td><td><b style="color:var(--danger)">28</b></td><td><span class="status-tag status-danger">高</span></td><td><span style="color:var(--accent);font-size:12px;cursor:pointer">查看明细</span></td></tr>
+              <tr onclick="openModal('dup')"><td><i class="fas fa-copy" style="color:var(--warn);margin-right:5px"></i>数据重复</td><td><b style="color:var(--warn)">15</b></td><td><span class="status-tag status-warn">中</span></td><td><span style="color:var(--accent);font-size:12px;cursor:pointer">查看明细</span></td></tr>
+              <tr onclick="openModal('logic')"><td><i class="fas fa-exclamation-triangle" style="color:var(--warn);margin-right:5px"></i>逻辑校验失败</td><td><b style="color:var(--warn)">22</b></td><td><span class="status-tag status-warn">中</span></td><td><span style="color:var(--accent);font-size:12px;cursor:pointer">查看明细</span></td></tr>
+              <tr onclick="openModal('consistent')"><td><i class="fas fa-unlink" style="color:var(--text-sub);margin-right:5px"></i>跨表一致性</td><td><b style="color:var(--text-sub)">8</b></td><td><span class="status-tag status-ing">低</span></td><td><span style="color:var(--accent);font-size:12px;cursor:pointer">查看明细</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 任务清单 + 报送中心 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-list-check"></i>当前批次任务清单</div></div>
+        <div class="task-list">
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-done"><i class="fas fa-check"></i></div><div><div class="task-name">院校基本信息表（表1-1）</div><div class="task-sub">主责：发规处 | 完成时间：2025-01-10</div></div></div><span class="status-tag status-ok">已完成</span></div>
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-done"><i class="fas fa-check"></i></div><div><div class="task-name">师资队伍数据表（表3-x）</div><div class="task-sub">主责：人事处 | 完成时间：2025-01-12</div></div></div><span class="status-tag status-ok">已完成</span></div>
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-ing"><i class="fas fa-clock"></i></div><div><div class="task-name">科研项目与成果表（表15-x）</div><div class="task-sub">主责：科研处 | 截止：2025-01-20</div></div></div><span class="status-tag status-ing">进行中</span></div>
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-over"><i class="fas fa-times"></i></div><div><div class="task-name">社会服务经费表（表15-5）</div><div class="task-sub">主责：学科办 | 截止：2025-01-15（已逾期）</div></div></div><span class="status-tag status-danger">逾期</span></div>
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-wait"><i class="fas fa-minus"></i></div><div><div class="task-name">国际合作与交流表（表16-x）</div><div class="task-sub">主责：国际处 | 截止：2025-01-25</div></div></div><span class="status-tag status-ing">待开始</span></div>
+          <div class="task-item"><div class="task-item-left"><div class="task-check tc-wait"><i class="fas fa-minus"></i></div><div><div class="task-name">支撑平台信息表（表17-x）</div><div class="task-sub">主责：科研处 | 截止：2025-01-25</div></div></div><span class="status-tag status-ing">待开始</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-paper-plane"></i>报送生成中心</div></div>
+        <div class="report-list">
+          <div class="report-item">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="report-icon" style="background:rgba(24,144,255,0.1);color:var(--accent)"><i class="fas fa-file-excel"></i></div>
+              <div style="flex:1"><div class="report-name">院校篇数据汇总表</div><div class="report-meta">生成时间：2025-01-13 09:24 | 数据批次：2024年度</div></div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-small btn-outline" onclick="alert('预览功能演示')">预览</button>
+              <button class="btn-small btn-primary" onclick="alert('下载功能演示')">下载</button>
+            </div>
+          </div>
+          <div class="report-item">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="report-icon" style="background:rgba(114,46,209,0.1);color:#722ed1"><i class="fas fa-file-excel"></i></div>
+              <div style="flex:1"><div class="report-name">专业篇数据汇总表</div><div class="report-meta">生成时间：2025-01-13 10:02 | 数据批次：2024年度</div></div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-small btn-outline" onclick="alert('预览功能演示')">预览</button>
+              <button class="btn-small btn-primary" onclick="alert('下载功能演示')">下载</button>
+            </div>
+          </div>
+          <div class="report-item" style="border-color:var(--warn);background:rgba(250,140,22,0.03)">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="report-icon" style="background:rgba(250,140,22,0.1);color:var(--warn)"><i class="fas fa-file-excel"></i></div>
+              <div style="flex:1"><div class="report-name">学科篇数据汇总表</div><div class="report-meta" style="color:var(--warn)">⚠ 含未填报字段，待完善后生成 | 2024年度</div></div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-small btn-outline" style="border-color:var(--warn);color:var(--warn)">查看缺项</button>
+              <button class="btn-small" style="background:var(--warn);color:#fff;border-color:var(--warn)" onclick="alert('待完成填报后生成')">待生成</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 18px 10px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:var(--text-sub);margin-bottom:8px">责任与口径说明</div>
+          <div style="font-size:11px;color:var(--text-sub);line-height:2">
+            时点数据截止：<b style="color:var(--text-main)">2024-12-31</b><br>
+            学年口径：<b style="color:var(--text-main)">2023-09-01 至 2024-08-31</b><br>
+            自然年口径：<b style="color:var(--text-main)">2024-01-01 至 2024-12-31</b><br>
+            数据字典版本：<b style="color:var(--text-main)">V3.2（2025年1月更新）</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><i class="fas fa-database" style="margin-right:6px;color:var(--accent)"></i>数据来源：《普通高等学校学科专业数据资源建设指南》全篇 | 统计口径：时点/学年/自然年三类</div>
+      <div><i class="fas fa-clock" style="margin-right:4px"></i>系统更新：2025-01-15 &nbsp;|&nbsp; 演示版 v1.0</div>
+    </div>
+  </div>
+</main>
+
+<!-- 错误明细弹窗 -->
+<div class="modal-bg" id="errorModal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modalTitle">数据错误明细</div>
+      <div class="modal-close" onclick="closeModal()">×</div>
+    </div>
+    <div id="modalContent"></div>
+    <div style="text-align:right;margin-top:16px">
+      <button onclick="closeModal()" style="padding:7px 20px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;font-family:inherit">关闭</button>
+      <button style="padding:7px 20px;border-radius:6px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-family:inherit;margin-left:8px">一键跳转修复</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function setActive(btn){btn.closest('div').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+const progressChart=echarts.init(document.getElementById('progressChart'));
+progressChart.setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}项 ({d}%)'},
+  series:[{type:'pie',radius:['45%','72%'],center:['50%','50%'],
+    data:[{name:'已完成',value:218,itemStyle:{color:'#52c41a'}},{name:'进行中',value:32,itemStyle:{color:'#1890ff'}},{name:'逾期',value:12,itemStyle:{color:'#f5222d'}},{name:'待开始',value:24,itemStyle:{color:'#d9d9d9'}}],
+    label:{formatter:'{b} {c}项',fontSize:11},emphasis:{itemStyle:{shadowBlur:8}}}]
+});
+
+const qualityChart=echarts.init(document.getElementById('qualityChart'));
+qualityChart.setOption({
+  tooltip:{trigger:'axis'},
+  legend:{data:['空值','重复','逻辑错误','一致性'],bottom:0,textStyle:{fontSize:10,color:'#5a6a80'}},
+  grid:{top:10,right:10,bottom:40,left:40},
+  xAxis:{type:'category',data:['院校篇','专业篇','学科篇'],axisLabel:{color:'#8c9db5',fontSize:11}},
+  yAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:10},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+  series:[
+    {name:'空值',type:'bar',stack:'e',data:[8,12,8],itemStyle:{color:'#f5222d'}},
+    {name:'重复',type:'bar',stack:'e',data:[4,6,5],itemStyle:{color:'#fa8c16'}},
+    {name:'逻辑错误',type:'bar',stack:'e',data:[6,10,6],itemStyle:{color:'#722ed1'}},
+    {name:'一致性',type:'bar',stack:'e',data:[2,4,2],itemStyle:{color:'#1890ff',borderRadius:[4,4,0,0]}}
+  ]
+});
+
+const errDetails={
+  null:{title:'必填项空值（28处）',content:`<table class="info-table">
+    <tr><td>涉及篇章</td><td>院校篇8处、专业篇12处、学科篇8处</td></tr>
+    <tr><td>典型字段</td><td>社会服务到账经费、联合培养学生数、平台级别</td></tr>
+    <tr><td>主责部门</td><td>学科办（12处）、科研处（10处）</td></tr>
+    <tr><td>建议操作</td><td>通知主责部门限期填报，最迟2025-01-22</td></tr>
+  </table>`},
+  dup:{title:'数据重复（15处）',content:`<table class="info-table">
+    <tr><td>涉及篇章</td><td>专业篇9处、学科篇6处</td></tr>
+    <tr><td>典型问题</td><td>同一教师在多个专业重复登记</td></tr>
+    <tr><td>主责部门</td><td>人事处、教务处</td></tr>
+    <tr><td>建议操作</td><td>启动跨部门数据核对，统一教工号为唯一键</td></tr>
+  </table>`},
+  logic:{title:'逻辑校验失败（22处）',content:`<table class="info-table">
+    <tr><td>涉及篇章</td><td>院校篇6处、专业篇10处、学科篇6处</td></tr>
+    <tr><td>典型问题</td><td>门诊人次数＞医院总接诊量（违反指南约束）</td></tr>
+    <tr><td>校验规则</td><td>依据指南中表间逻辑约束条件</td></tr>
+    <tr><td>建议操作</td><td>返回填报单位核实原始数据</td></tr>
+  </table>`},
+  consistent:{title:'跨表一致性问题（8处）',content:`<table class="info-table">
+    <tr><td>涉及篇章</td><td>院校篇×专业篇4处、专业篇×学科篇4处</td></tr>
+    <tr><td>典型问题</td><td>院校篇在校生总数与专业篇汇总数不一致（差值126人）</td></tr>
+    <tr><td>主责部门</td><td>教务处（统一口径方）</td></tr>
+    <tr><td>建议操作</td><td>以教务处数据为基准，对各专业数据进行修正</td></tr>
+  </table>`}
+};
+function openModal(type){
+  const d=errDetails[type];
+  document.getElementById('modalTitle').innerText=d.title;
+  document.getElementById('modalContent').innerHTML=d.content;
+  document.getElementById('errorModal').classList.add('open');
+}
+function closeModal(){document.getElementById('errorModal').classList.remove('open')}
+
+window.addEventListener('resize',()=>{[progressChart,qualityChart].forEach(c=>c.resize())});
+</script>
+</body>
+</html>

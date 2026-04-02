@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招培就联动专题 | 学科专业画像平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<style>
+:root{--primary:#003580;--primary-light:#0050b3;--primary-dark:#001f4d;--accent:#1890ff;--accent2:#00c5a3;--warn:#fa8c16;--danger:#f5222d;--success:#52c41a;--bg-page:#f0f2f5;--bg-card:#fff;--bg-header:#001f4d;--text-main:#1a2c47;--text-sub:#5a6a80;--text-light:#8c9db5;--border:#e4eaf2;--shadow:0 2px 12px rgba(0,53,128,0.08);--nav-width:220px;--header-height:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg-page);color:var(--text-main);font-size:14px;line-height:1.6}
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:var(--bg-header);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.header-left{display:flex;align-items:center;height:100%}
+.header-logo{width:var(--nav-width);height:100%;background:var(--primary);display:flex;align-items:center;padding:0 20px;border-right:1px solid rgba(255,255,255,0.1)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1890ff,#00c5a3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-right:10px;flex-shrink:0}
+.logo-text{color:#fff;font-size:14px;font-weight:600;line-height:1.3}.logo-sub{color:rgba(255,255,255,0.6);font-size:11px}
+.header-title{color:#fff;font-size:16px;font-weight:500;margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2)}
+.header-title span{color:rgba(255,255,255,0.6);font-size:13px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:16px}
+.year-selector{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:5px 12px;color:#fff;font-size:13px}
+.year-selector select{background:transparent;border:none;color:#fff;font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.year-selector select option{background:#001f4d}
+.header-badge{background:rgba(24,144,255,0.2);border:1px solid rgba(24,144,255,0.4);color:#69c0ff;font-size:11px;padding:3px 10px;border-radius:20px}
+.header-user{color:rgba(255,255,255,0.8);font-size:13px;display:flex;align-items:center;gap:6px}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#1890ff,#003580);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.sidebar{position:fixed;top:var(--header-height);left:0;width:var(--nav-width);bottom:0;background:var(--primary-dark);overflow-y:auto;z-index:999}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
+.nav-section{padding:16px 0 4px}.nav-section-title{font-size:11px;color:rgba(255,255,255,0.35);padding:0 16px 6px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(24,144,255,0.15);color:#69c0ff;border-left-color:#1890ff}
+.nav-item i{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px}
+.nav-active-badge{background:linear-gradient(90deg,#1890ff,#00c5a3);color:#fff}
+.main{margin-left:var(--nav-width);margin-top:var(--header-height)}
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:var(--header-height);z-index:100}
+.filter-label{color:var(--text-sub);font-size:13px;white-space:nowrap}
+.filter-select{padding:5px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-main);font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.filter-btn{padding:5px 14px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-divider{width:1px;height:20px;background:var(--border)}
+.content{padding:20px 24px 32px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:block;width:4px;height:16px;background:linear-gradient(180deg,#1890ff,#003580);border-radius:2px}
+.section-more{font-size:12px;color:var(--accent);text-decoration:none}
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--accent);font-size:13px}
+.card-body{padding:14px 18px}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(24,144,255,0.08);color:var(--accent);border:1px solid rgba(24,144,255,0.2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.section-space{margin-bottom:20px}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.kpi-mini{background:#fff;border-radius:8px;padding:14px 16px;border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.kpi-mini::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--kpi-c,#1890ff),transparent)}
+.kpi-mini:hover{transform:translateY(-2px)}
+.kpi-mini-val{font-size:24px;font-weight:700;color:var(--text-main);line-height:1.1;margin-bottom:3px}
+.kpi-mini-lbl{font-size:12px;color:var(--text-sub)}
+.kpi-mini-trend{font-size:11px;margin-top:4px}
+.trend-up{color:var(--success)}.trend-down{color:var(--danger)}
+.link-chain{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px;flex-wrap:wrap}
+.chain-node{background:#fff;border:2px solid var(--accent);border-radius:10px;padding:12px 20px;text-align:center;min-width:120px;cursor:pointer;transition:all .2s}
+.chain-node:hover{background:rgba(24,144,255,0.05);transform:translateY(-2px)}
+.chain-node.active-node{background:var(--accent);color:#fff}
+.chain-node .cn-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.chain-node .cn-val{font-size:18px;font-weight:700}
+.chain-node .cn-label{font-size:11px;opacity:.8}
+.chain-arrow{color:var(--accent);font-size:20px;margin:0 8px;flex-shrink:0}
+.warn-table{width:100%;border-collapse:collapse}
+.warn-table th,.warn-table td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);text-align:left}
+.warn-table th{background:#f8fafc;color:var(--text-sub);font-weight:600}
+.warn-table tr:last-child td{border-bottom:none}
+.warn-table tr:hover td{background:#f8fafc}
+.status-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.status-danger{background:rgba(245,34,45,0.08);color:var(--danger);border:1px solid rgba(245,34,45,0.2)}
+.status-warn{background:rgba(250,140,22,0.08);color:var(--warn);border:1px solid rgba(250,140,22,0.2)}
+.status-ok{background:rgba(82,196,26,0.08);color:var(--success);border:1px solid rgba(82,196,26,0.2)}
+.footer{background:#fff;border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-light)}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fas fa-university"></i></div>
+      <div><div class="logo-text">学科专业画像平台</div><div class="logo-sub">学科专业数据资源建设系统</div></div>
+    </div>
+    <div class="header-title">招培就联动专题 <span>/ Admission-Training-Employment</span></div>
+  </div>
+  <div class="header-right">
+    <div class="year-selector"><i class="fas fa-calendar-alt" style="color:#69c0ff;font-size:12px"></i><span>届次：</span><select><option>2024届</option><option>2023届</option><option>2022届</option></select></div>
+    <div class="header-badge"><i class="fas fa-circle" style="font-size:8px;color:#52c41a;margin-right:4px"></i>演示版</div>
+    <div class="header-user"><div class="avatar"><i class="fas fa-user" style="font-size:11px"></i></div><span>就业处</span></div>
+  </div>
+</header>
+<nav class="sidebar">
+  <div class="nav-section"><div class="nav-section-title">总览</div>
+    <a class="nav-item" href="index.html"><i class="fas fa-th-large"></i>平台门户</a>
+    <a class="nav-item" href="leader_dashboard.html"><i class="fas fa-tachometer-alt"></i>校领导驾驶舱</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">对象画像</div>
+    <a class="nav-item" href="school_profile.html"><i class="fas fa-school"></i>学校画像</a>
+    <a class="nav-item" href="major_profile.html"><i class="fas fa-book-open"></i>专业画像</a>
+    <a class="nav-item" href="discipline_profile.html"><i class="fas fa-flask"></i>学科画像</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">专题应用</div>
+    <a class="nav-item active" href="#"><i class="fas fa-project-diagram"></i>招培就联动专题<span class="nav-badge nav-active-badge">当前</span></a>
+    <a class="nav-item" href="major_construction.html"><i class="fas fa-award"></i>专业建设专题</a>
+    <a class="nav-item" href="discipline_construction.html"><i class="fas fa-atom"></i>学科建设专题</a>
+    <a class="nav-item" href="resource_quality.html"><i class="fas fa-chart-pie"></i>资源配置与质量保障</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">数据治理</div>
+    <a class="nav-item" href="data_governance_workbench.html"><i class="fas fa-database"></i>数据填报工作台</a>
+  </div>
+</nav>
+<main class="main">
+  <div class="filter-bar">
+    <span class="filter-label">学院：</span>
+    <select class="filter-select"><option>全部学院</option><option>工学院</option><option>理学院</option><option>管理学院</option></select>
+    <div class="filter-divider"></div>
+    <span class="filter-label">专业：</span>
+    <select class="filter-select"><option>全部专业</option><option>软件工程</option><option>机械设计制造</option><option>应用化学</option></select>
+    <div class="filter-divider"></div>
+    <span class="filter-label">生源地：</span>
+    <select class="filter-select"><option>全国</option><option>北京</option><option>广东</option><option>江苏</option></select>
+    <div class="filter-divider"></div>
+    <span class="filter-label">对比类型：</span>
+    <div style="display:flex;gap:6px">
+      <button class="filter-btn active" onclick="setActive(this)">本科</button>
+      <button class="filter-btn" onclick="setActive(this)">硕士</button>
+      <button class="filter-btn" onclick="setActive(this)">博士</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- 招培就链路总览 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">招培就全链路总览</div><span class="section-more">院校篇+专业篇·综合</span></div>
+      <div class="link-chain">
+        <div class="chain-node active-node"><div class="cn-title">📋 招生</div><div class="cn-val">5,200</div><div class="cn-label">计划招生人数</div></div>
+        <div class="chain-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="chain-node"><div class="cn-title">✅ 报到</div><div class="cn-val">98.5%</div><div class="cn-label">新生报到率</div></div>
+        <div class="chain-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="chain-node"><div class="cn-title">📚 培养</div><div class="cn-val">92.8%</div><div class="cn-label">正常修读率</div></div>
+        <div class="chain-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="chain-node"><div class="cn-title">🎓 毕业</div><div class="cn-val">89.6%</div><div class="cn-label">按期毕业率</div></div>
+        <div class="chain-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="chain-node"><div class="cn-title">💼 就业</div><div class="cn-val">96.8%</div><div class="cn-label">去向落实率</div></div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-row">
+        <div class="kpi-mini" style="--kpi-c:#1890ff"><div class="kpi-mini-val">98.5%</div><div class="kpi-mini-lbl">招生计划完成率</div><div class="kpi-mini-trend trend-up"><i class="fas fa-arrow-up"></i>+0.3% 较上年</div></div>
+        <div class="kpi-mini" style="--kpi-c:#00c5a3"><div class="kpi-mini-val">585分</div><div class="kpi-mini-lbl">平均录取分数</div><div class="kpi-mini-trend trend-up"><i class="fas fa-arrow-up"></i>+8分 较上年</div></div>
+        <div class="kpi-mini" style="--kpi-c:#722ed1"><div class="kpi-mini-val">76.2%</div><div class="kpi-mini-lbl">第一志愿填报率</div><div class="kpi-mini-trend trend-up"><i class="fas fa-arrow-up"></i>+1.8% 较上年</div></div>
+        <div class="kpi-mini" style="--kpi-c:#52c41a"><div class="kpi-mini-val">96.8%</div><div class="kpi-mini-lbl">毕业去向落实率</div><div class="kpi-mini-trend trend-up"><i class="fas fa-arrow-up"></i>+0.6% 较上年</div></div>
+        <div class="kpi-mini" style="--kpi-c:#eb2f96"><div class="kpi-mini-val">40.8%</div><div class="kpi-mini-lbl">升学深造比例</div><div class="kpi-mini-trend trend-up"><i class="fas fa-arrow-up"></i>+2.1% 较上年</div></div>
+      </div>
+    </div>
+
+    <!-- 生源分析 + 就业去向 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-map-marked-alt"></i>生源省份分布与录取质量</div><span class="card-tag">院校篇·表5-4</span></div>
+        <div class="card-body" style="padding:10px"><div id="sourceChart" style="height:260px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-briefcase"></i>毕业去向结构分析</div><span class="card-tag">院校篇·表5-9</span></div>
+        <div class="card-body" style="padding:10px"><div id="employChart" style="height:260px"></div></div>
+      </div>
+    </div>
+
+    <!-- 培养过程 + 就业行业 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-filter"></i>培养过程关键节点转化</div><span class="card-tag">专业篇·学年口径</span></div>
+        <div class="card-body" style="padding:10px"><div id="processChart" style="height:240px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-industry"></i>就业行业与地区分布</div><span class="card-tag">院校篇·表5-9</span></div>
+        <div class="card-body" style="padding:10px"><div id="industryChart" style="height:240px"></div></div>
+      </div>
+    </div>
+
+    <!-- 近年趋势 -->
+    <div class="section-space">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-chart-line"></i>近五年招培就核心指标趋势</div>
+          <span class="card-tag">综合 · 学年口径</span>
+        </div>
+        <div class="card-body" style="padding:10px"><div id="trendChart" style="height:220px"></div></div>
+      </div>
+    </div>
+
+    <!-- 专业诊断 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">薄弱专业识别与诊断</div><span class="section-more">综合计算·专业粒度</span></div>
+      <div class="card">
+        <table class="warn-table">
+          <thead><tr><th>专业名称</th><th>招生情况</th><th>培养质量</th><th>就业质量</th><th>综合诊断</th><th>主要问题</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>哲学</b></td>
+              <td><span class="status-tag status-warn">志愿率↓63%</span></td>
+              <td><span class="status-tag status-ok">正常</span></td>
+              <td><span class="status-tag status-danger">落实率78%</span></td>
+              <td><span class="status-tag status-danger">需重点关注</span></td>
+              <td>就业渠道窄，升学压力大</td>
+              <td><a href="major_profile.html" style="color:var(--accent);font-size:12px">查看画像</a></td>
+            </tr>
+            <tr>
+              <td><b>物理学</b></td>
+              <td><span class="status-tag status-danger">志愿率↓61%</span></td>
+              <td><span class="status-tag status-warn">注意</span></td>
+              <td><span class="status-tag status-warn">落实率84%</span></td>
+              <td><span class="status-tag status-danger">需重点关注</span></td>
+              <td>招生下滑，生源质量波动</td>
+              <td><a href="major_profile.html" style="color:var(--accent);font-size:12px">查看画像</a></td>
+            </tr>
+            <tr>
+              <td><b>历史学</b></td>
+              <td><span class="status-tag status-ok">正常</span></td>
+              <td><span class="status-tag status-ok">正常</span></td>
+              <td><span class="status-tag status-warn">落实率88%</span></td>
+              <td><span class="status-tag status-warn">关注就业</span></td>
+              <td>就业去向集中度偏低</td>
+              <td><a href="major_profile.html" style="color:var(--accent);font-size:12px">查看画像</a></td>
+            </tr>
+            <tr>
+              <td><b>软件工程</b></td>
+              <td><span class="status-tag status-ok">志愿率92%</span></td>
+              <td><span class="status-tag status-ok">良好</span></td>
+              <td><span class="status-tag status-ok">落实率97%</span></td>
+              <td><span class="status-tag status-ok">表现优异</span></td>
+              <td>可作为标杆专业推广经验</td>
+              <td><a href="major_profile.html" style="color:var(--accent);font-size:12px">查看画像</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><i class="fas fa-database" style="margin-right:6px;color:var(--accent)"></i>数据来源：院校篇（表5-4、5-5、5-9）、专业篇（表7-1、12-x）| 统计口径：学年（2023-2024）</div>
+      <div><i class="fas fa-clock" style="margin-right:4px"></i>数据更新：2025-01-15 &nbsp;|&nbsp; 演示版 v1.0</div>
+    </div>
+  </div>
+</main>
+<script>
+function setActive(btn){btn.closest('div').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+const sourceChart=echarts.init(document.getElementById('sourceChart'));
+sourceChart.setOption({
+  tooltip:{trigger:'axis'},
+  legend:{data:['招生人数','平均录取分'],bottom:0,textStyle:{fontSize:11,color:'#5a6a80'}},
+  grid:{top:10,right:10,bottom:40,left:44},
+  xAxis:{type:'category',data:['北京','广东','江苏','山东','河南','湖北','浙江','上海','四川','湖南'],axisLabel:{color:'#8c9db5',fontSize:10,interval:0}},
+  yAxis:[
+    {type:'value',name:'人数',axisLabel:{color:'#8c9db5',fontSize:10},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+    {type:'value',name:'分数',min:560,max:620,axisLabel:{color:'#8c9db5',fontSize:10},splitLine:{show:false}}
+  ],
+  series:[
+    {name:'招生人数',type:'bar',data:[680,520,486,442,380,352,328,286,264,218],itemStyle:{color:'#1890ff',borderRadius:[3,3,0,0]},barMaxWidth:22},
+    {name:'平均录取分',type:'line',yAxisIndex:1,data:[598,585,582,578,574,571,580,590,568,565],smooth:true,lineStyle:{width:2,color:'#fa8c16'},itemStyle:{color:'#fa8c16'},symbol:'circle',symbolSize:5}
+  ]
+});
+
+const employChart=echarts.init(document.getElementById('employChart'));
+employChart.setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}%'},
+  series:[{type:'pie',radius:['35%','68%'],center:['50%','50%'],
+    data:[
+      {name:'国内升学',value:32.6,itemStyle:{color:'#1890ff'}},
+      {name:'企业就业',value:47.5,itemStyle:{color:'#00c5a3'}},
+      {name:'境外留学',value:8.2,itemStyle:{color:'#722ed1'}},
+      {name:'机关事业单位',value:7.1,itemStyle:{color:'#52c41a'}},
+      {name:'自主创业',value:1.4,itemStyle:{color:'#fa8c16'}},
+      {name:'其他',value:3.2,itemStyle:{color:'#d9d9d9'}}
+    ],
+    label:{formatter:'{b}\n{d}%',fontSize:11},emphasis:{itemStyle:{shadowBlur:8}}}]
+});
+
+const processChart=echarts.init(document.getElementById('processChart'));
+processChart.setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}%'},
+  series:[{type:'funnel',width:'65%',left:'17%',top:10,bottom:10,
+    data:[
+      {name:'录取入学',value:100,itemStyle:{color:'#1890ff'}},
+      {name:'新生报到',value:98.5,itemStyle:{color:'#36cfc9'}},
+      {name:'正常修读',value:92.8,itemStyle:{color:'#00c5a3'}},
+      {name:'按期毕业',value:89.6,itemStyle:{color:'#52c41a'}},
+      {name:'去向落实',value:96.8,itemStyle:{color:'#a0d911'}}
+    ],
+    label:{position:'right',formatter:'{b}：{c}%',color:'#5a6a80',fontSize:11},
+    sort:'none'
+  }]
+});
+
+const industryChart=echarts.init(document.getElementById('industryChart'));
+industryChart.setOption({
+  tooltip:{trigger:'axis'},
+  grid:{top:10,right:10,bottom:24,left:110},
+  xAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:10},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+  yAxis:{type:'category',data:['政府机关','教育科研','金融服务','医疗卫生','制造业','互联网/IT','建筑工程','其他'],axisLabel:{color:'#5a6a80',fontSize:11}},
+  series:[{type:'bar',data:[7.1,12.3,8.6,5.2,18.4,28.6,12.8,7.0],
+    itemStyle:{color:{type:'linear',x:0,y:0,x2:1,y2:0,colorStops:[{offset:0,color:'#1890ff'},{offset:1,color:'#00c5a3'}]},borderRadius:[0,4,4,0]},barMaxWidth:18}]
+});
+
+const trendChart=echarts.init(document.getElementById('trendChart'));
+trendChart.setOption({
+  tooltip:{trigger:'axis'},
+  legend:{data:['招生计划完成率(%)','新生报到率(%)','毕业去向落实率(%)','升学比例(%)'],bottom:0,textStyle:{fontSize:11,color:'#5a6a80'}},
+  grid:{top:10,right:20,bottom:40,left:44},
+  xAxis:{type:'category',data:['2020届','2021届','2022届','2023届','2024届'],axisLabel:{color:'#8c9db5',fontSize:11}},
+  yAxis:{type:'value',min:70,max:100,axisLabel:{color:'#8c9db5',fontSize:11},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+  series:[
+    {name:'招生计划完成率(%)',type:'line',data:[97.2,97.8,98.1,98.2,98.5],smooth:true,lineStyle:{width:2,color:'#1890ff'},itemStyle:{color:'#1890ff'},symbol:'circle',symbolSize:5},
+    {name:'新生报到率(%)',type:'line',data:[96.8,97.2,97.6,98.0,98.5],smooth:true,lineStyle:{width:2,color:'#00c5a3'},itemStyle:{color:'#00c5a3'},symbol:'circle',symbolSize:5},
+    {name:'毕业去向落实率(%)',type:'line',data:[94.2,95.1,95.6,96.2,96.8],smooth:true,lineStyle:{width:2,color:'#52c41a'},itemStyle:{color:'#52c41a'},symbol:'circle',symbolSize:5},
+    {name:'升学比例(%)',type:'line',data:[36.2,37.4,38.6,38.7,40.8],smooth:true,lineStyle:{width:2,color:'#fa8c16'},itemStyle:{color:'#fa8c16'},symbol:'circle',symbolSize:5}
+  ]
+});
+
+window.addEventListener('resize',()=>{[sourceChart,employChart,processChart,industryChart,trendChart].forEach(c=>c.resize())});
+</script>
+</body>
+</html>

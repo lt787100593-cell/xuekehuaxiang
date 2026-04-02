@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学校画像 | 学科专业画像平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<style>
+:root{--primary:#003580;--primary-light:#0050b3;--primary-dark:#001f4d;--accent:#1890ff;--accent2:#00c5a3;--warn:#fa8c16;--danger:#f5222d;--success:#52c41a;--bg-page:#f0f2f5;--bg-card:#fff;--bg-header:#001f4d;--text-main:#1a2c47;--text-sub:#5a6a80;--text-light:#8c9db5;--border:#e4eaf2;--shadow:0 2px 12px rgba(0,53,128,0.08);--shadow-hover:0 6px 24px rgba(0,53,128,0.16);--nav-width:220px;--header-height:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg-page);color:var(--text-main);font-size:14px;line-height:1.6}
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:var(--bg-header);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 0;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.header-left{display:flex;align-items:center;height:100%}
+.header-logo{width:var(--nav-width);height:100%;background:var(--primary);display:flex;align-items:center;padding:0 20px;border-right:1px solid rgba(255,255,255,0.1)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1890ff,#00c5a3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-right:10px;flex-shrink:0}
+.logo-text{color:#fff;font-size:14px;font-weight:600;line-height:1.3}.logo-sub{color:rgba(255,255,255,0.6);font-size:11px}
+.header-title{color:#fff;font-size:16px;font-weight:500;margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2)}
+.header-title span{color:rgba(255,255,255,0.6);font-size:13px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:16px}
+.year-selector{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:5px 12px;color:#fff;font-size:13px}
+.year-selector select{background:transparent;border:none;color:#fff;font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.year-selector select option{background:#001f4d}
+.header-badge{background:rgba(24,144,255,0.2);border:1px solid rgba(24,144,255,0.4);color:#69c0ff;font-size:11px;padding:3px 10px;border-radius:20px}
+.header-user{color:rgba(255,255,255,0.8);font-size:13px;display:flex;align-items:center;gap:6px}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#1890ff,#003580);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.sidebar{position:fixed;top:var(--header-height);left:0;width:var(--nav-width);bottom:0;background:var(--primary-dark);overflow-y:auto;z-index:999}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
+.nav-section{padding:16px 0 4px}.nav-section-title{font-size:11px;color:rgba(255,255,255,0.35);padding:0 16px 6px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.nav-item.active{background:rgba(24,144,255,0.15);color:#69c0ff;border-left-color:#1890ff}
+.nav-item i{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:rgba(24,144,255,0.3);color:#69c0ff;font-size:10px;padding:1px 6px;border-radius:10px}
+.nav-active-badge{background:linear-gradient(90deg,#1890ff,#00c5a3);color:#fff}
+.main{margin-left:var(--nav-width);margin-top:var(--header-height)}
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:var(--header-height);z-index:100}
+.filter-label{color:var(--text-sub);font-size:13px;white-space:nowrap}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-btn{padding:5px 14px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-sub);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-select{padding:5px 10px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--text-main);font-size:13px;cursor:pointer;outline:none;font-family:inherit}
+.filter-divider{width:1px;height:20px;background:var(--border)}
+.filter-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn-export{display:flex;align-items:center;gap:6px;padding:5px 14px;border-radius:5px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-export:hover{background:var(--accent);color:#fff}
+.content{padding:20px 24px 32px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:block;width:4px;height:16px;background:linear-gradient(180deg,#1890ff,#003580);border-radius:2px}
+.section-more{font-size:12px;color:var(--accent);cursor:pointer}
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--accent);font-size:13px}
+.card-body{padding:14px 18px}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(24,144,255,0.08);color:var(--accent);border:1px solid rgba(24,144,255,0.2)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:20px}
+.section-space{margin-bottom:20px}
+.info-table{width:100%;border-collapse:collapse}
+.info-table td{padding:8px 10px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top}
+.info-table tr:last-child td{border-bottom:none}
+.info-table td:first-child{color:var(--text-sub);width:38%;font-weight:500}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.progress-label{width:90px;font-size:12px;color:var(--text-sub);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-bar-wrap{flex:1;height:8px;background:var(--bg-page);border-radius:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:4px;transition:width .8s}
+.progress-val{width:50px;text-align:right;font-size:12px;font-weight:600;color:var(--text-main);flex-shrink:0}
+.stats-row{display:flex}
+.stat-item{flex:1;text-align:center;padding:10px 0;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-val{font-size:20px;font-weight:700;color:var(--text-main);margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--text-sub)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:all .2s;border:1px solid;margin:3px}
+.chip.level-national{background:rgba(250,173,20,0.1);border-color:rgba(250,173,20,0.4);color:#d48806}
+.chip.level-province{background:rgba(24,144,255,0.08);border-color:rgba(24,144,255,0.3);color:var(--accent)}
+.chip.level-school{background:rgba(0,197,163,0.08);border-color:rgba(0,197,163,0.3);color:var(--accent2)}
+.chip-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.footer{background:#fff;border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-light)}
+/* Tab */
+.tab-nav{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.tab-item{padding:9px 14px;font-size:13px;color:var(--text-sub);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.tab-item:hover{color:var(--accent)}
+.tab-item.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* Campus cards */
+.campus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
+.campus-card{background:var(--bg-page);border-radius:8px;padding:14px;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.campus-card:hover{border-color:var(--accent);background:rgba(24,144,255,0.04)}
+.campus-name{font-size:13px;font-weight:600;color:var(--text-main);margin-bottom:8px}
+.campus-info{font-size:12px;color:var(--text-sub);line-height:1.8}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fas fa-university"></i></div>
+      <div><div class="logo-text">学科专业画像平台</div><div class="logo-sub">学科专业数据资源建设系统</div></div>
+    </div>
+    <div class="header-title">学校画像 <span>/ School Profile</span></div>
+  </div>
+  <div class="header-right">
+    <div class="year-selector"><i class="fas fa-calendar-alt" style="color:#69c0ff;font-size:12px"></i><span>数据年度：</span><select><option>2024学年</option><option>2023学年</option></select></div>
+    <div class="header-badge"><i class="fas fa-circle" style="font-size:8px;color:#52c41a;margin-right:4px"></i>演示版</div>
+    <div class="header-user"><div class="avatar"><i class="fas fa-user" style="font-size:11px"></i></div><span>校领导</span></div>
+  </div>
+</header>
+<nav class="sidebar">
+  <div class="nav-section"><div class="nav-section-title">总览</div>
+    <a class="nav-item" href="index.html"><i class="fas fa-th-large"></i>平台门户</a>
+    <a class="nav-item" href="leader_dashboard.html"><i class="fas fa-tachometer-alt"></i>校领导驾驶舱</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">对象画像</div>
+    <a class="nav-item active" href="#"><i class="fas fa-school"></i>学校画像<span class="nav-badge nav-active-badge">当前</span></a>
+    <a class="nav-item" href="major_profile.html"><i class="fas fa-book-open"></i>专业画像</a>
+    <a class="nav-item" href="discipline_profile.html"><i class="fas fa-flask"></i>学科画像</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">专题应用</div>
+    <a class="nav-item" href="admission_training_employment.html"><i class="fas fa-project-diagram"></i>招培就联动专题</a>
+    <a class="nav-item" href="major_construction.html"><i class="fas fa-award"></i>专业建设专题</a>
+    <a class="nav-item" href="discipline_construction.html"><i class="fas fa-atom"></i>学科建设专题</a>
+    <a class="nav-item" href="resource_quality.html"><i class="fas fa-chart-pie"></i>资源配置与质量保障</a>
+  </div>
+  <div class="nav-section"><div class="nav-section-title">数据治理</div>
+    <a class="nav-item" href="data_governance_workbench.html"><i class="fas fa-database"></i>数据填报工作台</a>
+  </div>
+</nav>
+<main class="main">
+  <div class="filter-bar">
+    <span class="filter-label">校区：</span>
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="setActive(this)">全部校区</button>
+      <button class="filter-btn" onclick="setActive(this)">主校区</button>
+      <button class="filter-btn" onclick="setActive(this)">东校区</button>
+      <button class="filter-btn" onclick="setActive(this)">南校区</button>
+    </div>
+    <div class="filter-divider"></div>
+    <span class="filter-label">对比维度：</span>
+    <select class="filter-select"><option>历年纵向对比</option><option>同类型院校横向对比</option></select>
+    <div class="filter-right">
+      <button class="btn-export" onclick="alert('导出学校画像卡（演示版）')"><i class="fas fa-file-export"></i>导出画像卡</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- 学校基本信息 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">学校基本信息</div><span class="section-more">院校篇·表1-1 时点</span></div>
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-id-card"></i>基本属性</div><span class="card-tag">表1-1 基础信息</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr">
+            <div class="card-body" style="border-right:1px solid var(--border)">
+              <table class="info-table">
+                <tr><td>学校名称</td><td><b>示范大学</b></td></tr>
+                <tr><td>学校代码</td><td>10001</td></tr>
+                <tr><td>办学类型</td><td>综合类</td></tr>
+                <tr><td>办学层次</td><td>本科/硕士/博士</td></tr>
+                <tr><td>隶属关系</td><td>教育部</td></tr>
+                <tr><td>所在地</td><td>北京市海淀区</td></tr>
+              </table>
+            </div>
+            <div class="card-body">
+              <table class="info-table">
+                <tr><td>建校时间</td><td>1952年</td></tr>
+                <tr><td>独立建制</td><td>独立设置</td></tr>
+                <tr><td>研究生院</td><td>有</td></tr>
+                <tr><td>博士后流动站</td><td>28个</td></tr>
+                <tr><td>附属医院</td><td>4所</td></tr>
+                <tr><td>附属学校</td><td>4所</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-star"></i>荣誉标签</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(250,173,20,0.07);border-radius:8px;border:1px solid rgba(250,173,20,0.25)">
+                <i class="fas fa-star" style="color:#ffc53d;font-size:14px"></i>
+                <span style="font-size:13px;color:#7c5000">国家"双一流"建设高校</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(250,173,20,0.07);border-radius:8px;border:1px solid rgba(250,173,20,0.25)">
+                <i class="fas fa-medal" style="color:#ffc53d;font-size:14px"></i>
+                <span style="font-size:13px;color:#7c5000">"211工程"建设高校</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(24,144,255,0.07);border-radius:8px;border:1px solid rgba(24,144,255,0.2)">
+                <i class="fas fa-check-circle" style="color:var(--accent);font-size:14px"></i>
+                <span style="font-size:13px;color:var(--primary)">教育部直属</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,197,163,0.07);border-radius:8px;border:1px solid rgba(0,197,163,0.2)">
+                <i class="fas fa-globe" style="color:var(--accent2);font-size:14px"></i>
+                <span style="font-size:13px;color:#006d5b">国际合作示范院校</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 校区分布 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">校区分布与基础设施</div><span class="section-more">院校篇·表1-2、2-1 时点</span></div>
+      <div class="card">
+        <div class="campus-grid">
+          <div class="campus-card">
+            <div class="campus-name"><i class="fas fa-map-marker-alt" style="color:var(--accent);margin-right:5px"></i>主校区（海淀区）</div>
+            <div class="campus-info">
+              占地面积：1,860亩<br>
+              建筑面积：98.5万㎡<br>
+              教学用房：58.3万㎡<br>
+              实验室：380个<br>
+              图书馆：3.2万座位
+            </div>
+          </div>
+          <div class="campus-card">
+            <div class="campus-name"><i class="fas fa-map-marker-alt" style="color:var(--accent2);margin-right:5px"></i>东校区（朝阳区）</div>
+            <div class="campus-info">
+              占地面积：860亩<br>
+              建筑面积：42.8万㎡<br>
+              教学用房：28.6万㎡<br>
+              实验室：120个<br>
+              图书馆：1.1万座位
+            </div>
+          </div>
+          <div class="campus-card">
+            <div class="campus-name"><i class="fas fa-map-marker-alt" style="color:var(--warn);margin-right:5px"></i>南校区（大兴区）</div>
+            <div class="campus-info">
+              占地面积：480亩<br>
+              建筑面积：26.9万㎡<br>
+              教学用房：18.6万㎡<br>
+              实验室：80个<br>
+              图书馆：0.6万座位
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 14px 14px">
+          <div id="campusChart" style="height:200px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 师资 + 学生 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">师资队伍与学生规模</div><span class="section-more">院校篇·表3-x、5-x</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title"><i class="fas fa-chalkboard-teacher"></i>师资结构分析</div>
+            <div style="display:flex;gap:4px">
+              <button class="tab-item active" id="t1" onclick="switchTab('teacher',0)">职称</button>
+              <button class="tab-item" id="t2" onclick="switchTab('teacher',1)">学历</button>
+              <button class="tab-item" id="t3" onclick="switchTab('teacher',2)">年龄</button>
+            </div>
+          </div>
+          <div class="card-body" style="padding:10px">
+            <div id="teacherChart" style="height:220px"></div>
+          </div>
+          <div style="padding:0 18px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-top:1px solid var(--border)">
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">186</div>
+              <div style="font-size:11px;color:var(--text-sub)">国家级高层次人才</div>
+            </div>
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:#722ed1">12</div>
+              <div style="font-size:11px;color:var(--text-sub)">两院院士</div>
+            </div>
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:var(--accent2)">35.2%</div>
+              <div style="font-size:11px;color:var(--text-sub)">具海外背景</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title"><i class="fas fa-user-graduate"></i>学生规模与结构</div>
+            <span class="card-tag">院校篇·表5-1~5-3</span>
+          </div>
+          <div class="card-body" style="padding:10px">
+            <div id="studentChart" style="height:220px"></div>
+          </div>
+          <div style="padding:0 18px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-top:1px solid var(--border)">
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">48.6%</div>
+              <div style="font-size:11px;color:var(--text-sub)">女生占比</div>
+            </div>
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:#722ed1">3.0%</div>
+              <div style="font-size:11px;color:var(--text-sub)">留学生占比</div>
+            </div>
+            <div style="text-align:center;padding-top:10px">
+              <div style="font-size:18px;font-weight:700;color:var(--accent2)">11.6%</div>
+              <div style="font-size:11px;color:var(--text-sub)">博士生占比</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 思政建设 + 基本条件趋势 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">办学资源五年趋势</div><span class="section-more">院校篇·表2-x、4-x 综合</span></div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-chart-area"></i>五年办学资源变化趋势</div>
+          <div style="display:flex;gap:6px">
+            <button class="filter-btn active" onclick="switchRes('assets',this)">固定资产（亿）</button>
+            <button class="filter-btn" onclick="switchRes('equip',this)">教学设备（亿）</button>
+            <button class="filter-btn" onclick="switchRes('books',this)">图书藏量（万册）</button>
+            <button class="filter-btn" onclick="switchRes('lab',this)">实验室（个）</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:10px">
+          <div id="resTrendChart" style="height:220px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 特色标签 -->
+    <div class="section-space">
+      <div class="section-hd"><div class="section-title">学科专业与特色标签</div><span class="section-more">院校篇·表6-1~6-4</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-flask"></i>重点学科与平台</div></div>
+          <div style="padding:8px 14px 6px;font-size:12px;font-weight:600;color:var(--text-sub)">国家级一流学科</div>
+          <div style="padding:0 10px 10px;display:flex;flex-wrap:wrap">
+            <span class="chip level-national"><span class="chip-dot"></span>材料科学与工程</span>
+            <span class="chip level-national"><span class="chip-dot"></span>机械工程</span>
+            <span class="chip level-national"><span class="chip-dot"></span>化学工程与技术</span>
+          </div>
+          <div style="padding:4px 14px 6px;font-size:12px;font-weight:600;color:var(--text-sub);border-top:1px solid var(--border)">省级重点学科</div>
+          <div style="padding:0 10px 10px;display:flex;flex-wrap:wrap">
+            <span class="chip level-province"><span class="chip-dot"></span>计算机科学与技术</span>
+            <span class="chip level-province"><span class="chip-dot"></span>数学</span>
+            <span class="chip level-province"><span class="chip-dot"></span>物理学</span>
+            <span class="chip level-province"><span class="chip-dot"></span>管理科学与工程</span>
+          </div>
+          <div style="padding:4px 14px 6px;font-size:12px;font-weight:600;color:var(--text-sub);border-top:1px solid var(--border)">重要科研平台</div>
+          <div style="padding:0 10px 14px;display:flex;flex-wrap:wrap">
+            <span class="chip level-national"><span class="chip-dot"></span>国家重点实验室×2</span>
+            <span class="chip level-national"><span class="chip-dot"></span>国家工程研究中心×1</span>
+            <span class="chip level-province"><span class="chip-dot"></span>省部级重点实验室×12</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-radar"></i>综合实力雷达评估</div></div>
+          <div class="card-body" style="padding:8px">
+            <div id="radarChart" style="height:260px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><i class="fas fa-database" style="margin-right:6px;color:var(--accent)"></i>数据来源：院校篇（表1-1至6-4）| 统计口径：时点（2024-12-31）</div>
+      <div><i class="fas fa-clock" style="margin-right:4px"></i>数据更新：2025-01-15 &nbsp;|&nbsp; 演示版 v1.0</div>
+    </div>
+  </div>
+</main>
+<script>
+function setActive(btn){btn.closest('.filter-group').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+// Campus chart
+const campusChart=echarts.init(document.getElementById('campusChart'));
+campusChart.setOption({
+  tooltip:{trigger:'axis'},grid:{top:10,right:10,bottom:24,left:60},
+  xAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:11},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+  yAxis:{type:'category',data:['南校区','东校区','主校区'],axisLabel:{color:'#5a6a80',fontSize:12}},
+  series:[
+    {name:'占地（亩）',type:'bar',data:[480,860,1860],itemStyle:{color:'#1890ff',borderRadius:[0,4,4,0]},barMaxWidth:16},
+    {name:'建筑（万㎡）',type:'bar',data:[26.9,42.8,98.5],itemStyle:{color:'#00c5a3',borderRadius:[0,4,4,0]},barMaxWidth:16}
+  ],
+  legend:{top:0,right:0,textStyle:{fontSize:11,color:'#5a6a80'}}
+});
+
+// Teacher chart
+const teacherChart=echarts.init(document.getElementById('teacherChart'));
+const teacherData=[
+  [{data:[{name:'教授',value:688,itemStyle:{color:'#1890ff'}},{name:'副教授',value:980,itemStyle:{color:'#36cfc9'}},{name:'讲师',value:800,itemStyle:{color:'#9254de'}},{name:'助教/其他',value:392,itemStyle:{color:'#b7eb8f'}}]},
+   [{data:[{name:'博士',value:2500,itemStyle:{color:'#1890ff'}},{name:'硕士',value:280,itemStyle:{color:'#36cfc9'}},{name:'本科及以下',value:80,itemStyle:{color:'#fadb14'}}]}],
+   [{data:[{name:'35岁以下',value:580,itemStyle:{color:'#52c41a'}},{name:'36-45岁',value:1100,itemStyle:{color:'#1890ff'}},{name:'46-55岁',value:860,itemStyle:{color:'#fa8c16'}},{name:'56岁以上',value:320,itemStyle:{color:'#f5222d'}}]}]]
+];
+function renderTeacher(idx){
+  teacherChart.setOption({tooltip:{trigger:'item',formatter:'{b}: {c}人 ({d}%)'},
+    series:[{type:'pie',radius:['40%','72%'],center:['50%','50%'],data:teacherData[idx][0].data,label:{show:false},emphasis:{itemStyle:{shadowBlur:8,shadowColor:'rgba(0,0,0,0.2)'}}}]});
+}
+renderTeacher(0);
+function switchTab(type,idx){
+  if(type==='teacher'){
+    ['t1','t2','t3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===idx));
+    renderTeacher(idx);
+  }
+}
+
+// Student chart
+const studentChart=echarts.init(document.getElementById('studentChart'));
+studentChart.setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}人 ({d}%)'},
+  series:[{type:'pie',radius:['40%','72%'],center:['50%','50%'],
+    data:[{name:'本科生',value:21450,itemStyle:{color:'#1890ff'}},{name:'硕士生',value:12600,itemStyle:{color:'#00c5a3'}},{name:'博士生',value:4471,itemStyle:{color:'#fa8c16'}},{name:'留学生',value:1156,itemStyle:{color:'#eb2f96'}},{name:'其他',value:844,itemStyle:{color:'#d9d9d9'}}],
+    label:{position:'outside',formatter:'{b}\n{d}%',fontSize:11},emphasis:{itemStyle:{shadowBlur:8}}}]
+});
+
+// Resource trend
+const resTrendChart=echarts.init(document.getElementById('resTrendChart'));
+const resData={
+  assets:{name:'固定资产（亿元）',data:[32.4,36.1,39.8,43.2,45.6],color:'#1890ff'},
+  equip:{name:'教学科研设备（亿元）',data:[16.8,18.5,20.1,21.5,22.8],color:'#722ed1'},
+  books:{name:'图书藏量（万册）',data:[380,392,406,416,426],color:'#52c41a'},
+  lab:{name:'实验室（个）',data:[510,530,548,565,580],color:'#fa8c16'}
+};
+function switchRes(key,btn){
+  document.querySelectorAll('.card-hd .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=resData[key];
+  resTrendChart.setOption({
+    grid:{top:20,right:20,bottom:24,left:56},tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:['2020','2021','2022','2023','2024'],axisLabel:{color:'#8c9db5',fontSize:11}},
+    yAxis:{type:'value',axisLabel:{color:'#8c9db5',fontSize:11},splitLine:{lineStyle:{color:'#f0f2f5'}}},
+    series:[{name:d.name,type:'line',data:d.data,smooth:true,symbol:'circle',symbolSize:7,
+      lineStyle:{width:3,color:d.color},itemStyle:{color:d.color,borderColor:'#fff',borderWidth:2},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:d.color+'40'},{offset:1,color:d.color+'05'}]}}}]
+  });
+}
+switchRes('assets',document.querySelector('.card-hd .filter-btn'));
+
+// Radar
+const radarChart=echarts.init(document.getElementById('radarChart'));
+radarChart.setOption({
+  radar:{indicator:[{name:'师资水平',max:100},{name:'科研产出',max:100},{name:'人才培养',max:100},{name:'办学资源',max:100},{name:'国际化',max:100},{name:'社会服务',max:100}],
+    radius:'68%',center:['50%','52%'],axisName:{color:'#5a6a80',fontSize:12},splitLine:{lineStyle:{color:'#e4eaf2'}}},
+  tooltip:{trigger:'item'},
+  series:[{type:'radar',data:[{value:[88,92,85,80,72,78],name:'示范大学',
+    areaStyle:{color:'rgba(24,144,255,0.18)'},lineStyle:{color:'#1890ff',width:2},itemStyle:{color:'#1890ff',borderColor:'#fff',borderWidth:2}}]}]
+});
+window.addEventListener('resize',()=>{[campusChart,teacherChart,studentChart,resTrendChart,radarChart].forEach(c=>c.resize())});
+</script>
+</body>
+</html>
